@@ -1,134 +1,17 @@
 <script setup>
-import { ref, onMounted, computed, watch } from "vue";
-
-const todos = ref([]);
-const name = ref("");
-
-const input_content = ref("");
-const input_category = ref(null);
-
-const todos_asc = computed(() =>
-  todos.value.sort((a, b) => {
-    return a.createdAt - b.createdAt;
-  })
-);
-
-watch(name, (newVal) => {
-  localStorage.setItem("name", newVal);
-});
-
-watch(
-  todos,
-  (newVal) => {
-    localStorage.setItem("todos", JSON.stringify(newVal));
-  },
-  {
-    deep: true,
-  }
-);
-
-const addTodo = () => {
-  if (input_content.value.trim() === "" || input_category.value === null) {
-    return;
-  }
-
-  todos.value.push({
-    content: input_content.value,
-    category: input_category.value,
-    done: false,
-    editable: false,
-    createdAt: new Date().getTime(),
-  });
-};
-
-const removeTodo = (todo) => {
-  todos.value = todos.value.filter((t) => t !== todo);
-};
-
-onMounted(() => {
-  name.value = localStorage.getItem("name") || "";
-  todos.value = JSON.parse(localStorage.getItem("todos")) || [];
-});
+import { ref, onMounted, computed, watch } from 'vue'
+import Assistant from './Assistant.vue'
+const todos=ref([]), name=ref(''), input_content=ref(''), input_category=ref('personal'), priority=ref('media'), search=ref(''), filter=ref('all'), dark=ref(true), storageError=ref('')
+const categories={business:'Trabajo',personal:'Personal',study:'Estudio'}
+const todos_asc=computed(()=>[...todos.value].sort((a,b)=>a.createdAt-b.createdAt))
+const visible=computed(()=>todos_asc.value.filter(t=>(filter.value==='all'||(filter.value==='done'?t.done:!t.done))&&t.content.toLowerCase().includes(search.value.toLowerCase())))
+const completed=computed(()=>todos.value.filter(t=>t.done).length)
+const progress=computed(()=>todos.value.length?Math.round(completed.value/todos.value.length*100):0)
+function save(key,value){try{localStorage.setItem(key,value)}catch{storageError.value='No se pudo guardar en el navegador.'}}
+watch(name,v=>save('name',v));watch(todos,v=>save('todos',JSON.stringify(v)),{deep:true});watch(dark,v=>save('taskflow-theme',String(v)))
+const addTodo=()=>{if(!input_content.value.trim())return; todos.value.push({id:globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random(),content:input_content.value.trim(),category:input_category.value,priority:priority.value,done:false,editable:false,createdAt:Date.now()});input_content.value=''}
+const removeTodo=todo=>{if(confirm('¿Eliminar esta tarea?'))todos.value=todos.value.filter(t=>t!==todo)}
+function editTodo(todo,event){const value=event.target.value.trim();if(value)todo.content=value;else event.target.value=todo.content}
+onMounted(()=>{try{name.value=localStorage.getItem('name')||'';const stored=JSON.parse(localStorage.getItem('todos')||'[]');todos.value=Array.isArray(stored)?stored.map((t,i)=>({...t,id:t.id||`${t.createdAt}-${i}`,priority:t.priority||'media'})):[];dark.value=localStorage.getItem('taskflow-theme')!=='false'}catch{storageError.value='No se pudieron recuperar las tareas guardadas.'}})
 </script>
-
-<template>
-  <main class="app">
-    <section class="greeting">
-      <h2 class="title">
-        What's up,
-        <input type="text" id="name" placeholder="Name here" v-model="name" />
-      </h2>
-    </section>
-
-    <section class="create-todo">
-      <h3>CREATE A TODO</h3>
-
-      <form id="new-todo-form" @submit.prevent="addTodo">
-        <h4>What's on your todo list?</h4>
-        <input
-          type="text"
-          name="content"
-          id="content"
-          placeholder="e.g. make a video"
-          v-model="input_content"
-        />
-
-        <h4>Pick a category</h4>
-        <div class="options">
-          <label>
-            <input
-              type="radio"
-              name="category"
-              id="category1"
-              value="business"
-              v-model="input_category"
-            />
-            <span class="bubble business"></span>
-            <div>Business</div>
-          </label>
-
-          <label>
-            <input
-              type="radio"
-              name="category"
-              id="category2"
-              value="personal"
-              v-model="input_category"
-            />
-            <span class="bubble personal"></span>
-            <div>Personal</div>
-          </label>
-        </div>
-
-        <input type="submit" value="Add todo" />
-      </form>
-    </section>
-
-    <section class="todo-list">
-      <h3>TODO LIST</h3>
-      <div class="list" id="todo-list">
-        <div
-          v-for="todo in todos_asc"
-          :class="`todo-item ${todo.done && 'done'}`"
-        >
-          <label>
-            <input type="checkbox" v-model="todo.done" />
-            <span
-              :class="`bubble ${
-                todo.category == 'business' ? 'business' : 'personal'
-              }`"
-            ></span>
-          </label>
-
-          <div class="todo-content">
-            <input type="text" v-model="todo.content" />
-          </div>
-
-          <div class="actions">
-            <button class="delete" @click="removeTodo(todo)">Delete</button>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-</template>
+<template><div class="app" :class="{light:!dark}"><nav class="sidebar"><div class="brand"><span class="logo">✓</span><div>TaskFlow <b>AI</b><small>ESPACIO PRODUCTIVO</small></div></div><span class="eyebrow">GENERAL</span><button v-for="[key,label] in [['all','▦  Todas las tareas'],['pending','◷  Pendientes'],['done','✓  Completadas']]" :key="key" :class="['nav-btn',{active:filter===key}]" @click="filter=key">{{label}}</button><a class="nav-btn" href="#assistant">✦  Asistente IA</a><div class="side-bottom"><button class="ghost" @click="dark=!dark">{{dark?'☀ Modo claro':'☾ Modo oscuro'}}</button><small>Diseño Web II · Actividad 5</small></div></nav><main><header><div><span class="eyebrow">TU ESPACIO DE TRABAJO</span><h1>Panel de actividades</h1><p>Organiza tu día. Avanza con inteligencia.</p></div><label class="profile">Hola, <input v-model="name" placeholder="Carlos" aria-label="Tu nombre"></label></header><section class="hero"><div><span class="eyebrow">ENFOQUE DIARIO</span><h2>Un paso a la vez.</h2><p>Convierte tus ideas en acciones con ayuda de IA local.</p></div><div class="progress" :style="{'--progress':progress+'%'}"><strong>{{progress}}%</strong><small>Completado</small></div></section><section class="stats"><div class="stat"><span>Total de tareas</span><strong>{{todos.length}}</strong><small>▦ Todas tus actividades</small></div><div class="stat amber"><span>Pendientes</span><strong>{{todos.length-completed}}</strong><small>◷ Por realizar</small></div><div class="stat green"><span>Completadas</span><strong>{{completed}}</strong><small>✓ Objetivos logrados</small></div></section><div v-if="storageError" class="error">{{storageError}}</div><div class="workspace"><section class="panel"><div class="panel-head"><div><span class="eyebrow">ORGANIZACIÓN</span><h2>Mis tareas</h2></div><span class="count">{{visible.length}} visibles</span></div><form class="task-form" @submit.prevent="addTodo"><label>Nueva tarea<input v-model="input_content" placeholder="¿Qué necesitas hacer?" required></label><div class="form-row"><label>Categoría<select v-model="input_category"><option v-for="(label,key) in categories" :value="key" :key="key">{{label}}</option></select></label><label>Prioridad<select v-model="priority"><option>alta</option><option>media</option><option>baja</option></select></label><button class="primary" type="submit">+ Agregar</button></div></form><div class="filters"><input v-model="search" placeholder="Buscar tareas…" aria-label="Buscar tareas"><select v-model="filter" aria-label="Filtrar tareas"><option value="all">Todas</option><option value="pending">Pendientes</option><option value="done">Completadas</option></select></div><div v-if="!visible.length" class="empty">No hay tareas para mostrar. ¡Agrega una nueva!</div><article v-for="todo in visible" :key="todo.id" :class="['task',{done:todo.done}]"><input type="checkbox" v-model="todo.done" aria-label="Marcar completada"><div class="task-body"><input :value="todo.content" @change="editTodo(todo,$event)" aria-label="Editar tarea"><div class="tags"><select v-model="todo.category" aria-label="Editar categoría"><option v-for="(label,key) in categories" :value="key" :key="key">{{label}}</option></select><select v-model="todo.priority" :class="todo.priority" aria-label="Editar prioridad"><option>alta</option><option>media</option><option>baja</option></select></div></div><button class="delete" @click="removeTodo(todo)" aria-label="Eliminar tarea">Eliminar</button></article></section><Assistant :todos="todos"/></div><footer>TaskFlow AI · Juan Carlos Choque Huallpa · Vue + Ollama</footer></main></div></template>
