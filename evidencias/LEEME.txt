@@ -1,0 +1,1 @@
+Añadir aquí capturas reales de CRUD, consulta Ollama y acceso desde Windows.
