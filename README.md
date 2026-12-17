@@ -1,50 +1,231 @@
-# TaskFlow AI — Actividad 5 Diseño Web II
+# Gestor de tareas con inteligencia artificial
 
-Proyecto académico para Juan Carlos Choque Huallpa. Base original: [Todo-List](https://github.com/mukhlisakhusanboyeva/Todo-List), Vue 3 y Composition API. Se conserva el historial original y las claves LocalStorage `todos` y `name`.
+## Actividad 5 - Diseño Web II
 
-## Instalación en MiniOS Linux
+**Estudiante:** Juan Carlos Choque Huallpa
 
-Requisitos: Node.js 18 o 20+ (preferiblemente 22), npm, Git y Ollama. Si Ollama no está instalado: `curl -fsSL https://ollama.com/install.sh | sh`.
+## Descripción
+
+Aplicación web de gestión de tareas desarrollada con Vue 3,
+Composition API, Vite e inteligencia artificial local mediante Ollama.
+
+El proyecto permite organizar actividades, establecer prioridades,
+clasificar tareas y consultar a un asistente de inteligencia artificial
+para mejorar la productividad.
+
+## Repositorio original
+
+https://github.com/mukhlisakhusanboyeva/Todo-List
+
+Se conserva el historial original del repositorio y se amplían
+sus funcionalidades mediante nuevas características y mejoras visuales.
+
+## Tecnologías utilizadas
+
+- Vue 3
+- Composition API
+- Vite
+- JavaScript
+- HTML5
+- CSS3
+- LocalStorage
+- Node.js
+- npm
+- Ollama
+- Qwen2.5-Coder 1.5B
+- MiniOS Linux
+- Git y GitHub
+
+## Funcionalidades CRUD
+
+| Operación | Funcionalidad |
+|---|---|
+| Create | Crear nuevas tareas |
+| Read | Visualizar, buscar y filtrar tareas |
+| Update | Editar contenido, categoría, prioridad y estado |
+| Delete | Eliminar tareas con confirmación |
+
+Las tareas se almacenan mediante LocalStorage, permitiendo
+conservar la información después de recargar la página.
+
+Cada dirección y puerto mantiene su propio almacenamiento.
+
+## Características adicionales
+
+- Interfaz moderna y adaptable.
+- Modo claro y oscuro.
+- Estadísticas de tareas.
+- Indicador de progreso.
+- Categorías y prioridades.
+- Buscador de tareas.
+- Filtros de tareas pendientes y completadas.
+- Asistente de inteligencia artificial.
+- Historial de conversación durante la sesión.
+
+## Integración con Ollama
+
+El asistente utiliza el modelo qwen2.5-coder:1.5b,
+desarrollado por el equipo Qwen de Alibaba Cloud.
+
+Las consultas se realizan mediante la API local de Ollama,
+utilizando el endpoint /api/chat.
+
+La inteligencia artificial recibe las tareas como contexto
+para generar recomendaciones, establecer prioridades y
+proponer planes de trabajo personalizados.
+
+Las respuestas a las consultas son generadas directamente
+por el modelo de inteligencia artificial.
+
+El procesamiento se realiza localmente, sin depender de
+servicios de inteligencia artificial en la nube.
+
+La inteligencia artificial no modifica las tareas automáticamente.
+
+## Requisitos de instalación
+
+- MiniOS Linux.
+- Node.js 18 o superior.
+- npm.
+- Git.
+- Ollama.
+
+## Instalación del proyecto
+
+Clonar el repositorio:
+
+```bash
+git clone https://github.com/choquehuallpajuancarlos-commits/actividad5-disenoweb2-choque.git
+cd actividad5-disenoweb2-choque
+npm ci
+```
+
+Descargar el modelo de inteligencia artificial:
 
 ```bash
 ollama pull qwen2.5-coder:1.5b
 ollama list
 ```
 
-Si el servicio no está iniciado, ejecutar `ollama serve` en otra terminal. Si ya está iniciado, no iniciar una segunda instancia. Verificar con `curl http://127.0.0.1:11434/api/tags`.
-
-En la carpeta del proyecto:
+Si el servicio Ollama no está ejecutándose:
 
 ```bash
-npm ci
+ollama serve
+```
+
+Verificar el servicio:
+
+```bash
+curl http://127.0.0.1:11434/api/tags
+```
+
+## Ejecución de la aplicación
+
+### Puerto 5173 - Desarrollo
+
+```bash
 npm run dev
 ```
 
-Desde Windows: http://172.25.4.220:5173. Para usar también el puerto 8080, en otra terminal dentro del proyecto:
+### Puerto 8080 - Vista previa de la compilación
 
 ```bash
 npm run build
 npm run preview
 ```
 
-Desde Windows: http://172.25.4.220:8080. Ambos servidores escuchan en 0.0.0.0. Verificar la IP con `hostname -I`; la red de la VM debe permitir acceso desde Windows. Si hay firewall activo, permitir TCP 5173 y 8080 únicamente desde la red de confianza. No es necesario exponer 11434. La vista previa es para demostración, no un servidor de producción público. No publicar estos puertos en Internet.
+Ambos servidores están configurados para escuchar
+en la dirección 0.0.0.0.
 
-## Integración
+## Direcciones de acceso
 
-`src/Assistant.vue` envía `fetch('/api/chat')` con POST, modelo `qwen2.5-coder:1.5b`, historial, contexto de tareas y prompt de sistema que identifica a Qwen de Alibaba Cloud y distingue el modelo del desarrollador de la aplicación. Vite reenvía la llamada a la API nativa de Ollama en 127.0.0.1:11434 tanto en desarrollo como en vista previa. Se muestran carga, errores, historial de sesión y limpieza. No se usa IA en la nube. El prompt reduce errores de identidad, pero no los elimina.
+| Entorno | Dirección |
+|---|---|
+| Desarrollo local | http://localhost:5173 |
+| Vista previa local | http://localhost:8080 |
+| Desarrollo - Universidad | http://172.25.4.220:5173 |
+| Vista previa - Universidad | http://172.25.4.220:8080 |
+| Desarrollo - Red virtual | http://192.168.56.101:5173 |
+| Vista previa - Red virtual | http://192.168.56.101:8080 |
 
-## CRUD y cambios visuales
+El acceso desde Windows mediante la dirección 192.168.56.101
+fue comprobado correctamente en ambos puertos.
 
-Crear con formulario, leer con lista y filtros, actualizar contenido (Enter o salir del campo), categoría, prioridad y estado, eliminar con confirmación. LocalStorage conserva tareas por origen del navegador: los puertos 5173 y 8080 tienen almacenamientos independientes. Se añaden estadísticas, progreso, búsqueda, categorías, prioridades, tema claro/oscuro, interfaz adaptable y panel de chat. La IA recibe las tareas como contexto y no las modifica automáticamente.
+La comprobación mediante 172.25.4.220 queda pendiente
+hasta disponer de acceso a la red universitaria.
 
-## Dificultades y verificación
+La máquina virtual MiniOS y los servicios correspondientes
+deben estar en ejecución para acceder a la aplicación.
 
-El acceso desde Windows no puede usar su propio localhost para Ollama: se resuelve mediante proxy en MiniOS. El modelo ligero reduce requisitos de memoria. La compilación Vite se verificó durante la preparación; falta comprobar en la VM real la conexión, respuestas y consola. Probar crear, editar, completar, recargar y eliminar una tarea; preguntar «¿Qué modelo eres?» y «Prioriza mis tareas». Capturar respuestas reales y guardar evidencia en `evidencias/`. No se incluyen capturas simuladas.
+## Dificultades encontradas y soluciones
 
-## ODS 8
+### Error HTTP 403 de Ollama
 
-La integración de IA local favorece el trabajo decente y el crecimiento económico al reducir la dependencia de servicios de pago en la nube y permitir que pequeños emprendimientos accedan a herramientas de productividad. También desarrolla competencias en Vue, APIs y modelos de lenguaje que fortalecen la empleabilidad tecnológica.
+Durante las pruebas desde Windows, Ollama rechazaba
+las solicitudes debido a la cabecera Origin.
 
-## Publicación
+Se modificó el archivo vite.config.js para configurar
+un proxy hacia el servicio local de Ollama en
+127.0.0.1:11434 y retirar dicha cabecera antes de
+reenviar las solicitudes.
 
-Crear un repositorio público vacío `actividad5-disenoweb2-choque` en la cuenta `choquehuallpajuancarlos-commits`. El remoto original se conserva como `upstream`. El remoto `origin` apunta al destino previsto, aún no verificado. Ejecutar `git push -u origin main` con la cuenta autorizada. El historial incluye tres commits de preparación además de los originales. Confirmar que la URL de `enlace_github.txt` existe y añadir evidencia antes de comprimir la entrega final, excluyendo node_modules y dist.
+Esta configuración permite utilizar el asistente
+desde los puertos 5173 y 8080.
+
+### Puerto 8080 ocupado
+
+El puerto 8080 estaba siendo utilizado por un contenedor
+Docker correspondiente a un proyecto anterior.
+
+Se desactivó el reinicio automático y se detuvo
+el contenedor, liberando el puerto para la aplicación.
+
+### Selección del modelo
+
+Se utilizó Qwen2.5-Coder 1.5B debido a sus menores
+requisitos de recursos, facilitando su ejecución
+dentro de la máquina virtual MiniOS.
+
+## Seguridad
+
+El servicio Ollama funciona localmente mediante un proxy.
+
+No es necesario exponer directamente el puerto 11434
+a la red externa.
+
+Los servidores web deben utilizarse únicamente en redes
+de confianza y no exponerse públicamente en Internet.
+
+## Evidencias de funcionamiento
+
+Las evidencias se encuentran documentadas en el informe
+académico de la Actividad 5.
+
+El informe contiene capturas reales de:
+
+- Interfaz principal de la aplicación.
+- Gestión y organización de tareas.
+- Consultas respondidas por la inteligencia artificial.
+- Acceso a la aplicación desde Windows.
+
+## Relación con el ODS 8
+
+El proyecto se relaciona con el Objetivo de Desarrollo
+Sostenible 8: Trabajo decente y crecimiento económico.
+
+La gestión de tareas y la inteligencia artificial local
+favorecen la organización, la productividad y el
+aprovechamiento de herramientas tecnológicas.
+
+Asimismo, el desarrollo de la aplicación fortalece
+las competencias en programación web, integración
+de APIs e inteligencia artificial, contribuyendo
+a la formación profesional y la empleabilidad.
+
+## Repositorio del proyecto
+
+https://github.com/choquehuallpajuancarlos-commits/actividad5-disenoweb2-choque
+
+## Autor
+
+Juan Carlos Choque Huallpa.
