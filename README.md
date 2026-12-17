@@ -137,26 +137,6 @@ npm run preview
 Ambos servidores están configurados para escuchar
 en la dirección 0.0.0.0.
 
-## Direcciones de acceso
-
-| Entorno | Dirección |
-|---|---|
-| Desarrollo local | http://localhost:5173 |
-| Vista previa local | http://localhost:8080 |
-| Desarrollo - Universidad | http://172.25.4.220:5173 |
-| Vista previa - Universidad | http://172.25.4.220:8080 |
-| Desarrollo - Red virtual | http://192.168.56.101:5173 |
-| Vista previa - Red virtual | http://192.168.56.101:8080 |
-
-El acceso desde Windows mediante la dirección 192.168.56.101
-fue comprobado correctamente en ambos puertos.
-
-La comprobación mediante 172.25.4.220 queda pendiente
-hasta disponer de acceso a la red universitaria.
-
-La máquina virtual MiniOS y los servicios correspondientes
-deben estar en ejecución para acceder a la aplicación.
-
 ## Dificultades encontradas y soluciones
 
 ### Error HTTP 403 de Ollama
@@ -171,14 +151,6 @@ reenviar las solicitudes.
 
 Esta configuración permite utilizar el asistente
 desde los puertos 5173 y 8080.
-
-### Puerto 8080 ocupado
-
-El puerto 8080 estaba siendo utilizado por un contenedor
-Docker correspondiente a un proyecto anterior.
-
-Se desactivó el reinicio automático y se detuvo
-el contenedor, liberando el puerto para la aplicación.
 
 ### Selección del modelo
 
